@@ -1,0 +1,97 @@
+---
+title: "Week 02 Data Validation and Exploration"
+author: "Shashank Reddy Sunku"
+format: html
+---
+
+## Introduction
+
+This notebook performs structured data validation and exploratory analysis on the student dataset.
+
+## Load Libraries
+
+```{r}
+library(dplyr)
+library(ggplot2)
+```
+
+## Import Dataset
+
+```{r}
+df <- read.csv("../data/student_registrations.csv")
+```
+
+## Initial Structure Review
+
+```{r}
+glimpse(df)
+summary(df)
+```
+
+## Missing Data Assessment
+
+```{r}
+missing_counts <- colSums(is.na(df))
+missing_counts
+```
+
+## Numeric Range Validation
+
+```{r}
+invalid_age <- df %>% filter(age < 16 | age > 60)
+invalid_grade <- df %>% filter(grade < 0 | grade > 100)
+invalid_attendance <- df %>% filter(attendance_rate < 0 | attendance_rate > 100)
+invalid_hours <- df %>% filter(study_hours < 0 | study_hours > 80)
+
+nrow(invalid_age)
+nrow(invalid_grade)
+nrow(invalid_attendance)
+nrow(invalid_hours)
+```
+
+## Categorical Consistency Check
+
+```{r}
+unique(df$gender)
+unique(df$course)
+```
+
+## Date Format Verification
+
+```{r}
+invalid_dates <- df$enrol_date[!grepl("^\\d{4}-\\d{2}-\\d{2}$", df$enrol_date)]
+unique(invalid_dates)
+```
+
+## Visual Exploration
+
+```{r}
+ggplot(df, aes(x = grade)) +
+  geom_histogram(bins = 15)
+
+ggplot(df, aes(x = study_hours)) +
+  geom_histogram(bins = 15)
+```
+
+## Data Cleaning Approach
+
+```{r}
+df_clean <- df %>%
+  mutate(
+    age = ifelse(age >= 16 & age <= 60, age, NA),
+    grade = ifelse(grade >= 0 & grade <= 100, grade, NA),
+    attendance_rate = ifelse(attendance_rate >= 0 & attendance_rate <= 100, attendance_rate, NA),
+    study_hours = ifelse(study_hours >= 0 & study_hours <= 80, study_hours, NA)
+  )
+
+summary(df_clean)
+```
+
+## Observations
+
+- Multiple out-of-range numeric values detected.
+- Inconsistent categorical labels present.
+- Some malformed or empty date entries.
+- Missing values observed across several variables.
+
+Further modelling will rely on the cleaned dataset.
